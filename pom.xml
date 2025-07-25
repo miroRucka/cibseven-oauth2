@@ -13,9 +13,9 @@
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <!--Camunda certified 7.21.0 with spring 3.x.x only -->
-        <spring.boot.version>3.3.0</spring.boot.version>
+        <spring.boot.version>3.5.4</spring.boot.version>
         <db.h2.version>2.2.224</db.h2.version>
-        <camunda.version>7.21.0</camunda.version>
+        <camunda.version>7.23.0</camunda.version>
         <version.graal.js>24.0.1</version.graal.js>
         <version.postgresql>42.7.3</version.postgresql>
     </properties>
@@ -53,16 +53,6 @@
         </dependency>
 
         <dependency>
-            <groupId>org.camunda.bpm</groupId>
-            <artifactId>camunda-engine-plugin-spin</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.camunda.spin</groupId>
-            <artifactId>camunda-spin-dataformat-all</artifactId>
-        </dependency>
-
-        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
@@ -91,24 +81,6 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-jdbc</artifactId>
-        </dependency>
-        <!--Java 15 onwards default JS engine has been removed from JVM, we need to add Graal js engine -->
-        <dependency>
-            <groupId>org.graalvm.polyglot</groupId>
-            <artifactId>js-community</artifactId>
-            <version>${version.graal.js}</version>
-            <type>pom</type>
-        </dependency>
-        <dependency>
-            <groupId>org.graalvm.js</groupId>
-            <artifactId>js-scriptengine</artifactId>
-            <version>${version.graal.js}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>org.postgresql</groupId>
-            <artifactId>postgresql</artifactId>
-            <version>${version.postgresql}</version>
         </dependency>
 
     </dependencies>

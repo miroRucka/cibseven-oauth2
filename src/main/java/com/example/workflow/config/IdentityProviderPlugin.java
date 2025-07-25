@@ -1,5 +1,6 @@
 package com.example.workflow.config;
 
+
 import org.camunda.bpm.engine.identity.Group;
 import org.camunda.bpm.engine.identity.User;
 import org.camunda.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
@@ -22,15 +23,32 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * {@code IdentityProviderPlugin} je Camunda plugin, ktorý integruje
+ * autentifikáciu používateľov pomocou OIDC (napr. Keycloak) s interným
+ * Camunda identity systémom.
+ * <p>
+ * Zodpovednosti:
+ * <ul>
+ *   <li>Vyhľadáva používateľa v Spring Security kontexte (OIDC) ak nie je v databáze</li>
+ *   <li>Na základe OIDC tokenu vytvára používateľa a skupiny za behu</li>
+ *   <li>Filtrovaním zabezpečuje, že do Camundy sa dostanú len tie skupiny, ktoré už existujú</li>
+ * </ul>
+ * Tento plugin umožňuje používať Keycloak login pre Camunda webové UI a REST API,
+ * pričom zabezpečuje korektné priradenie identít bez potreby ich ručného importovania do DB.
+ */
 @Configuration
 public class IdentityProviderPlugin extends SpringProcessEnginePlugin {
 
-    private final Logger logger = LoggerFactory.getLogger(IdentityProviderPlugin.class);
+    private static final Logger logger = LoggerFactory.getLogger(IdentityProviderPlugin.class);
+
     @Value("${oauth2.groupNameAttribute:groups}")
     private String groupNameAttribute;
 
+    @Override
     public void preInit(ProcessEngineConfigurationImpl processEngineConfiguration) {
         processEngineConfiguration.setIdentityProviderSessionFactory(new SessionFactory() {
             @Override
@@ -41,8 +59,7 @@ public class IdentityProviderPlugin extends SpringProcessEnginePlugin {
             @Override
             public Session openSession() {
                 return new DbIdentityServiceProvider() {
-//                    Searching User in Database first and then in Spring security context. You can tweak the sequence of lookup based on need .
-//                    or you can keep the lookup you need.
+
                     @Override
                     public List<User> findUserByQueryCriteria(DbUserQueryImpl query) {
                         List<User> users = super.findUserByQueryCriteria(query);
@@ -51,25 +68,88 @@ public class IdentityProviderPlugin extends SpringProcessEnginePlugin {
                         }
 
                         String userId = query.getId();
-                        if (userId != null) {
-                            Authentication authentication = SecurityContextHolder.getContext()
-                                    .getAuthentication();
-                            if (authentication != null && authentication.getPrincipal() instanceof OidcUser oidcUser) {
-                                UserEntity userEntity = new UserEntity();
-                                userEntity.setId(oidcUser.getEmail());
-                                userEntity.setFirstName(oidcUser.getGivenName());
-                                userEntity.setLastName(oidcUser.getFamilyName());
-                                userEntity.setEmail(oidcUser.getEmail());
-                                return Collections.singletonList(userEntity);
-                            }
+                        if (userId == null) {
+                            logger.debug("No userId in query, fallback to empty result.");
+                            return Collections.emptyList();
                         }
 
-                        return Collections.emptyList();
+                        OidcUser oidcUser = getOidcUser();
+                        if (oidcUser == null) {
+                            logger.debug("No valid OIDC user found in SecurityContext for userId: {}", userId);
+                            return Collections.emptyList();
+                        }
+
+                        return List.of(createUserFromOidc(oidcUser));
                     }
 
+                    @Override
+                    public List<Group> findGroupByQueryCriteria(DbGroupQueryImpl query) {
+                        String userId = query.getUserId();
+                        if (userId == null) {
+                            return super.findGroupByQueryCriteria(query);
+                        }
+
+                        OidcUser oidcUser = getOidcUser();
+                        if (oidcUser == null) {
+                            logger.debug("Fallback to DB for userId: {}", userId);
+                            return super.findGroupByQueryCriteria(query);
+                        }
+
+                        List<String> userGroups = oidcUser.getAttribute(groupNameAttribute);
+                        if (userGroups == null || userGroups.isEmpty()) {
+                            logger.debug("OIDC user has no '{}' attribute or it's empty, userId: {}", groupNameAttribute, userId);
+                            return super.findGroupByQueryCriteria(query);
+                        }
+
+                        Set<String> knownGroupIds = getKnownGroupIds();
+                        List<Group> mappedGroups = userGroups.stream()
+                                .filter(knownGroupIds::contains)
+                                .map(this::toGroupEntity)
+                                .collect(Collectors.toList());
+
+                        if (mappedGroups.isEmpty()) {
+                            logger.debug("OIDC user groups do not match any known Camunda groups, userId: {}", userId);
+                        }
+
+                        return mappedGroups;
+                    }
+
+                    private OidcUser getOidcUser() {
+                        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+                        if (auth != null && auth.getPrincipal() instanceof OidcUser oidcUser) {
+                            return oidcUser;
+                        }
+                        return null;
+                    }
+
+                    private UserEntity createUserFromOidc(OidcUser oidcUser) {
+                        UserEntity userEntity = new UserEntity();
+                        userEntity.setId(oidcUser.getEmail());
+                        userEntity.setFirstName(oidcUser.getGivenName());
+                        userEntity.setLastName(oidcUser.getFamilyName());
+                        userEntity.setEmail(oidcUser.getEmail());
+                        return userEntity;
+                    }
+
+                    @SuppressWarnings("unchecked")
+                    private Set<String> getKnownGroupIds() {
+                        List<GroupEntity> existingGroups = getDbEntityManager()
+                                .selectList("selectGroupByQueryCriteria", new DbGroupQueryImpl());
+
+                        return existingGroups.stream()
+                                .map(Group::getId)
+                                .collect(Collectors.toUnmodifiableSet());
+                    }
+
+                    private GroupEntity toGroupEntity(String groupId) {
+                        GroupEntity group = new GroupEntity();
+                        group.setId(groupId);
+                        group.setName(groupId);
+                        group.setType("OIDC");
+                        return group;
+                    }
                 };
             }
         });
     }
-
 }

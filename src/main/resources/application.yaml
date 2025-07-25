@@ -5,31 +5,38 @@ camunda.bpm:
     enabled: true
 #    Admin-user must exist in your okta tenant already
   admin-user:
-    id : amar.deep.singh@xyz.com
-    firstName: Amar Deep
-    lastName: Singh
-    email: amar.deep.singh@xyz.com
+    id: demo
+    password: demo
+    firstName: Demo
   filter:
     create: All Tasks
   generic-properties:
     properties:
       generalResourceWhitelistPattern: ".+"
+
+cibseven:
+  webclient:
+    services:
+      basePath: /webapp/services/v1
+    # Engine rest
+    engineRest:
+      url: http://localhost:8080
+
 # Spring security configurations for okta authorization server
 spring:
   security:
     oauth2:
       client:
         registration:
-          okta:
-            client-id: change it
-            client-secret: change it
-            scope: openid,profile,email
+          keycloak:
+            client-id: fsa-client
+            client-secret: "**********"
+            scope: openid, profile, email
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
         provider:
-          okta:
-            authorization-uri: https://CHANGEIT.okta.com/oauth2/default/v1/authorize
-            token-uri: https://CHANGEIT.okta.com/oauth2/default/v1/token
-            user-info-uri: https://CHANGEIT.okta.com/oauth2/default/v1/userinfo
-            jwk-set-uri: https://CHANGEIT.okta.com/oauth2/default/v1/keys
+          keycloak:
+            issuer-uri: http://localhost:8081/realms/FSA
 
 # Flags for enabling/ disabling single logout
 oauth2:

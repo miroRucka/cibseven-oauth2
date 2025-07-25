@@ -18,6 +18,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.SecurityFilterChain;
@@ -54,7 +55,7 @@ public class WebAppSecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
         http
-                .csrf(csrf -> csrf.disable())
+                .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(antMatcher("/swaggerui/**"))
                         .permitAll()
@@ -72,18 +73,20 @@ public class WebAppSecurityConfig {
         return http.build();
     }
 
-    @ConditionalOnProperty(prefix = "oauth2", name = "enabled", havingValue = "true", matchIfMissing = false)
     @Bean
-    public FilterRegistrationBean containerBasedAuthenticationFilter() {
+    @ConditionalOnProperty(prefix = "oauth2", name = "enabled", havingValue = "true", matchIfMissing = false)
+    public FilterRegistrationBean<ContainerBasedAuthenticationFilter> containerBasedAuthenticationFilter() {
+        FilterRegistrationBean<ContainerBasedAuthenticationFilter> filterRegistration =
+                new FilterRegistrationBean<>(new ContainerBasedAuthenticationFilter());
 
-        FilterRegistrationBean filterRegistration = new FilterRegistrationBean();
-        filterRegistration.setFilter(new ContainerBasedAuthenticationFilter());
         filterRegistration.setInitParameters(Collections.singletonMap(
                 "authentication-provider", WebAppAuthenticationProvider.class.getName()));
-        // make sure the filter is registered after the Spring Security Filter Chain
+
+        // make sure the filter is registered after Spring Security filter chain
         filterRegistration.setOrder(SecurityProperties.DEFAULT_FILTER_ORDER + 1);
         filterRegistration.addUrlPatterns(webappPath + "/app/*");
         filterRegistration.setDispatcherTypes(DispatcherType.REQUEST);
+
         return filterRegistration;
     }
 
