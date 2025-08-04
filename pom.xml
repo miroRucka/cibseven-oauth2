@@ -12,12 +12,9 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
-        <!--Camunda certified 7.21.0 with spring 3.x.x only -->
         <spring.boot.version>3.5.4</spring.boot.version>
         <db.h2.version>2.2.224</db.h2.version>
-        <camunda.version>7.23.0</camunda.version>
-        <version.graal.js>24.0.1</version.graal.js>
-        <version.postgresql>42.7.3</version.postgresql>
+        <cibseven.version>2.0.0</cibseven.version>
     </properties>
 
     <dependencyManagement>
@@ -31,9 +28,9 @@
             </dependency>
 
             <dependency>
-                <groupId>org.camunda.bpm</groupId>
-                <artifactId>camunda-bom</artifactId>
-                <version>${camunda.version}</version>
+                <groupId>org.cibseven.bpm</groupId>
+                <artifactId>cibseven-bom</artifactId>
+                <version>${cibseven.version}</version>
                 <scope>import</scope>
                 <type>pom</type>
             </dependency>
@@ -43,13 +40,12 @@
     <dependencies>
 
         <dependency>
-            <groupId>org.camunda.bpm.springboot</groupId>
-            <artifactId>camunda-bpm-spring-boot-starter-rest</artifactId>
+            <groupId>org.cibseven.bpm.springboot</groupId>
+            <artifactId>cibseven-bpm-spring-boot-starter-rest</artifactId>
         </dependency>
-
         <dependency>
-            <groupId>org.camunda.bpm.springboot</groupId>
-            <artifactId>camunda-bpm-spring-boot-starter-webapp</artifactId>
+            <groupId>org.cibseven.bpm.springboot</groupId>
+            <artifactId>cibseven-bpm-spring-boot-starter-webapp</artifactId>
         </dependency>
 
         <dependency>

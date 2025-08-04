@@ -1,18 +1,18 @@
 package com.example.workflow.config;
 
 
-import org.camunda.bpm.engine.identity.Group;
-import org.camunda.bpm.engine.identity.User;
-import org.camunda.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
-import org.camunda.bpm.engine.impl.identity.WritableIdentityProvider;
-import org.camunda.bpm.engine.impl.identity.db.DbGroupQueryImpl;
-import org.camunda.bpm.engine.impl.identity.db.DbIdentityServiceProvider;
-import org.camunda.bpm.engine.impl.identity.db.DbUserQueryImpl;
-import org.camunda.bpm.engine.impl.interceptor.Session;
-import org.camunda.bpm.engine.impl.interceptor.SessionFactory;
-import org.camunda.bpm.engine.impl.persistence.entity.GroupEntity;
-import org.camunda.bpm.engine.impl.persistence.entity.UserEntity;
-import org.camunda.bpm.engine.spring.SpringProcessEnginePlugin;
+import org.cibseven.bpm.engine.identity.Group;
+import org.cibseven.bpm.engine.identity.User;
+import org.cibseven.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
+import org.cibseven.bpm.engine.impl.identity.WritableIdentityProvider;
+import org.cibseven.bpm.engine.impl.identity.db.DbGroupQueryImpl;
+import org.cibseven.bpm.engine.impl.identity.db.DbIdentityServiceProvider;
+import org.cibseven.bpm.engine.impl.identity.db.DbUserQueryImpl;
+import org.cibseven.bpm.engine.impl.interceptor.Session;
+import org.cibseven.bpm.engine.impl.interceptor.SessionFactory;
+import org.cibseven.bpm.engine.impl.persistence.entity.GroupEntity;
+import org.cibseven.bpm.engine.impl.persistence.entity.UserEntity;
+import org.cibseven.bpm.engine.spring.SpringProcessEnginePlugin;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;

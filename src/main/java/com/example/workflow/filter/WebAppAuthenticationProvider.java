@@ -1,8 +1,8 @@
 package com.example.workflow.filter;
 
-import org.camunda.bpm.engine.ProcessEngine;
-import org.camunda.bpm.engine.rest.security.auth.AuthenticationResult;
-import org.camunda.bpm.engine.rest.security.auth.impl.ContainerBasedAuthenticationProvider;
+import org.cibseven.bpm.engine.ProcessEngine;
+import org.cibseven.bpm.engine.rest.security.auth.AuthenticationResult;
+import org.cibseven.bpm.engine.rest.security.auth.impl.ContainerBasedAuthenticationProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
