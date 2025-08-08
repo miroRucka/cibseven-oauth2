@@ -27,7 +27,7 @@ public class ContainerBasedAuthenticationFilter implements Filter {
 
     private static final Logger LOG = LoggerFactory.getLogger(ContainerBasedAuthenticationFilter.class);
 
-    public static Pattern APP_PATTERN = Pattern.compile("/app/(cockpit|admin|tasklist|welcome)/([^/]+)/");
+    public static Pattern APP_PATTERN = Pattern.compile("/app/(cockpit|admin|tasklist|welcome|services)/([^/]+)/([^/]+)");
     public static Pattern API_ENGINE_PATTERN = Pattern.compile("/api/engine/engine/([^/]+)/.*");
     public static Pattern API_STATIC_PLUGIN_PATTERN = Pattern.compile("/api/(cockpit|admin|tasklist|welcome)/plugin/[^/]+/static/.*");
     public static Pattern API_PLUGIN_PATTERN = Pattern.compile("/api/(cockpit|admin|tasklist|welcome)/plugin/[^/]+/([^/]+)/.*");
@@ -57,6 +57,7 @@ public class ContainerBasedAuthenticationFilter implements Filter {
         if (engineName == null) {
             chain.doFilter(request, response);
         } else {
+            LOG.info("Authentication provider found: {}", ((HttpServletRequest) request).getRequestURI());
             ProcessEngine engine = this.getAddressedEngine(engineName);
             if (engine == null) {
                 resp.sendError(404, "Process engine " + engineName + " not available");
@@ -100,43 +101,44 @@ public class ContainerBasedAuthenticationFilter implements Filter {
 
 
     protected String extractEngineName(HttpServletRequest request) {
-        String requestUri = this.getRequestUri(request);
 
-        String requestMethod = request.getMethod();
-        LOG.debug("extractEngineName - incoming requestUri='{}', method='{}'", requestUri, requestMethod);
+        String requestUri = this.getRequestUri(request);
+//
+//        String requestMethod = request.getMethod();
+//        LOG.debug("extractEngineName - incoming requestUri='{}', method='{}'", requestUri, requestMethod);
         if (requestUri.startsWith("/app/services/v1/auth")) {
-            System.out.println("we changed engine name");
             return "default";
         }
-        Matcher appMatcher = APP_PATTERN.matcher(requestUri);
-        if (appMatcher.matches()) {
-            String engine = appMatcher.group(2);
-            LOG.debug("APP_PATTERN matched. engineName='{}'", engine);
-            return engine;
-        } else {
-            Matcher apiEngineMatcher = API_ENGINE_PATTERN.matcher(requestUri);
-            if (apiEngineMatcher.matches()) {
-                String engine = apiEngineMatcher.group(1);
-                LOG.debug("API_ENGINE_PATTERN matched. engineName='{}'", engine);
-                return engine;
-            } else {
-                Matcher apiStaticPluginPattern = API_STATIC_PLUGIN_PATTERN.matcher(requestUri);
-                if ("GET".equals(requestMethod) && apiStaticPluginPattern.matches()) {
-                    LOG.debug("API_STATIC_PLUGIN_PATTERN matched for GET. returning null (static resource)");
-                    return null;
-                } else {
-                    Matcher apiPluginPattern = API_PLUGIN_PATTERN.matcher(requestUri);
-                    if (apiPluginPattern.matches()) {
-                        String engine = apiPluginPattern.group(2);
-                        LOG.debug("API_PLUGIN_PATTERN matched. engineName='{}'", engine);
-                        return engine;
-                    } else {
-                        LOG.debug("No pattern matched. returning null");
-                        return null;
-                    }
-                }
-            }
-        }
+        return null;
+//        Matcher appMatcher = APP_PATTERN.matcher(requestUri);
+//        if (appMatcher.matches()) {
+//            String engine = appMatcher.group(2);
+//            LOG.debug("APP_PATTERN matched. engineName='{}'", engine);
+//            return engine;
+//        } else {
+//            Matcher apiEngineMatcher = API_ENGINE_PATTERN.matcher(requestUri);
+//            if (apiEngineMatcher.matches()) {
+//                String engine = apiEngineMatcher.group(1);
+//                LOG.debug("API_ENGINE_PATTERN matched. engineName='{}'", engine);
+//                return engine;
+//            } else {
+//                Matcher apiStaticPluginPattern = API_STATIC_PLUGIN_PATTERN.matcher(requestUri);
+//                if ("GET".equals(requestMethod) && apiStaticPluginPattern.matches()) {
+//                    LOG.debug("API_STATIC_PLUGIN_PATTERN matched for GET. returning null (static resource)");
+//                    return null;
+//                } else {
+//                    Matcher apiPluginPattern = API_PLUGIN_PATTERN.matcher(requestUri);
+//                    if (apiPluginPattern.matches()) {
+//                        String engine = apiPluginPattern.group(2);
+//                        LOG.debug("API_PLUGIN_PATTERN matched. engineName='{}'", engine);
+//                        return engine;
+//                    } else {
+//                        LOG.debug("No pattern matched. returning null");
+//                        return null;
+//                    }
+//                }
+//            }
+//        }
     }
 
     protected ProcessEngine getAddressedEngine(String engineName) {

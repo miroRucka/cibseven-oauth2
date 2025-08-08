@@ -94,14 +94,17 @@ public class IdentityProviderPlugin extends SpringProcessEnginePlugin {
                             logger.debug("Fallback to DB for userId: {}", userId);
                             return super.findGroupByQueryCriteria(query);
                         }
-
-                        List<String> userGroups = oidcUser.getAttribute(groupNameAttribute);
-//                        if (userGroups == null || userGroups.isEmpty()) {
-//                            logger.debug("OIDC user has no '{}' attribute or it's empty, userId: {}", groupNameAttribute, userId);
-//                            return super.findGroupByQueryCriteria(query);
-//                        }
-
                         Set<String> knownGroupIds = getKnownGroupIds();
+                        List<String> userGroups = oidcUser.getAttribute(groupNameAttribute);
+                        System.out.println("OIDC '" + groupNameAttribute + "' for user " + userId + " -> " + userGroups);
+                        System.out.println("Known group IDs -> " + knownGroupIds);
+
+                        if (userGroups == null || userGroups.isEmpty()) {
+                            logger.debug("OIDC user has no '{}' attribute or it's empty, userId: {}", groupNameAttribute, userId);
+                            return super.findGroupByQueryCriteria(query);
+                        }
+
+
                         if (userGroups == null) {
                             userGroups = Collections.emptyList();
                         }
@@ -112,6 +115,8 @@ public class IdentityProviderPlugin extends SpringProcessEnginePlugin {
 
                         if (mappedGroups.isEmpty()) {
                             logger.debug("OIDC user groups do not match any known Camunda groups, userId: {}", userId);
+                        }else {
+                            logger.debug("OIDC user groups  match some '{}' known Camunda groups, userId: {}",mappedGroups, userId);
                         }
 
                         return mappedGroups;

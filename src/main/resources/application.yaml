@@ -36,7 +36,6 @@ camunda:
 
 cibseven:
   webclient:
-    # WebClient-UI тоже на /app
     webapp:
       application-path: /app
     services:
@@ -52,4 +51,7 @@ oauth2:
 
 logging:
   level:
+    org:
+      springframework:
+        security=TRACE:
     com.example.workflow: DEBUG

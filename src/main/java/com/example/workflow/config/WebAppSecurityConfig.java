@@ -54,25 +54,30 @@ public class WebAppSecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-
         http
                 .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers(antMatcher("/swaggerui/**"))
-                        .permitAll()
-                        .requestMatchers(antMatcher(webappPath + "/**"))
-                        .authenticated()
-                        .anyRequest()
-                        .permitAll())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(
+                                "/app/assets/**",
+                                "/app/themes/**",
+                                "/app/config.json",
+                                "/app/translations_*.json",
+                                "/app/services/v1/info/**",
+                                "/app/services/v1/auth"
+                        ).permitAll()
+                        .requestMatchers("/swagger-ui/**").permitAll()
+                        .requestMatchers(webappPath + "/**").authenticated()
+                        .anyRequest().permitAll()
+                )
                 .oauth2Login(Customizer.withDefaults());
+
         if (singleLogout) {
-            http
-                    .logout((logout) -> logout
-                            .logoutSuccessHandler(oidcLogoutSuccessHandler())
-                    );
+            http.logout(logout -> logout.logoutSuccessHandler(oidcLogoutSuccessHandler()));
         }
+
         return http.build();
     }
+
 
     @Bean
     @ConditionalOnProperty(prefix = "oauth2", name = "enabled", havingValue = "true", matchIfMissing = false)
@@ -83,7 +88,6 @@ public class WebAppSecurityConfig {
         filterRegistration.setInitParameters(Collections.singletonMap(
                 "authentication-provider", WebAppAuthenticationProvider.class.getName()));
 
-        // make sure the filter is registered after Spring Security filter chain
         filterRegistration.setOrder(SecurityProperties.DEFAULT_FILTER_ORDER + 1);
         filterRegistration.setUrlPatterns(Arrays.asList(
                 webappPath,
