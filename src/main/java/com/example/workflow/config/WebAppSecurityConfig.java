@@ -1,11 +1,11 @@
 package com.example.workflow.config;
 
+import com.example.workflow.ContainerBasedAuthenticationFilter;
 import com.example.workflow.filter.WebAppAuthenticationProvider;
 import jakarta.inject.Inject;
 import jakarta.servlet.DispatcherType;
 import org.cibseven.bpm.spring.boot.starter.property.CamundaBpmProperties;
 import org.cibseven.bpm.spring.boot.starter.property.WebappProperty;
-import org.cibseven.bpm.webapp.impl.security.auth.ContainerBasedAuthenticationFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +23,7 @@ import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInit
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.SecurityFilterChain;
 
+import java.util.Arrays;
 import java.util.Collections;
 
 import static org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher;
@@ -84,7 +85,11 @@ public class WebAppSecurityConfig {
 
         // make sure the filter is registered after Spring Security filter chain
         filterRegistration.setOrder(SecurityProperties.DEFAULT_FILTER_ORDER + 1);
-        filterRegistration.addUrlPatterns(webappPath + "/app/*");
+        filterRegistration.setUrlPatterns(Arrays.asList(
+                webappPath,
+                webappPath + "/*",
+                "/login/oauth2/code/*"
+        ));
         filterRegistration.setDispatcherTypes(DispatcherType.REQUEST);
 
         return filterRegistration;

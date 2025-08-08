@@ -96,12 +96,15 @@ public class IdentityProviderPlugin extends SpringProcessEnginePlugin {
                         }
 
                         List<String> userGroups = oidcUser.getAttribute(groupNameAttribute);
-                        if (userGroups == null || userGroups.isEmpty()) {
-                            logger.debug("OIDC user has no '{}' attribute or it's empty, userId: {}", groupNameAttribute, userId);
-                            return super.findGroupByQueryCriteria(query);
-                        }
+//                        if (userGroups == null || userGroups.isEmpty()) {
+//                            logger.debug("OIDC user has no '{}' attribute or it's empty, userId: {}", groupNameAttribute, userId);
+//                            return super.findGroupByQueryCriteria(query);
+//                        }
 
                         Set<String> knownGroupIds = getKnownGroupIds();
+                        if (userGroups == null) {
+                            userGroups = Collections.emptyList();
+                        }
                         List<Group> mappedGroups = userGroups.stream()
                                 .filter(knownGroupIds::contains)
                                 .map(this::toGroupEntity)

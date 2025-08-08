@@ -1,29 +1,8 @@
-spring.datasource.url: jdbc:h2:file:./camunda-h2-database
 
-camunda.bpm:
-  authorization:
-    enabled: true
-#    Admin-user must exist in your okta tenant already
-  admin-user:
-    id: demo
-    password: demo
-    firstName: Demo
-  filter:
-    create: All Tasks
-  generic-properties:
-    properties:
-      generalResourceWhitelistPattern: ".+"
-
-cibseven:
-  webclient:
-    services:
-      basePath: /webapp/services/v1
-    # Engine rest
-    engineRest:
-      url: http://localhost:8080
-
-# Spring security configurations for okta authorization server
 spring:
+  datasource:
+    url: jdbc:h2:file:./camunda-h2-database
+
   security:
     oauth2:
       client:
@@ -38,10 +17,39 @@ spring:
           keycloak:
             issuer-uri: http://localhost:8081/realms/FSA
 
-# Flags for enabling/ disabling single logout
+camunda:
+  bpm:
+    webapp:
+      application-path: /app
+
+    authorization:
+      enabled: true
+    admin-user:
+      id: demo
+      password: demo
+      firstName: Demo
+    filter:
+      create: All Tasks
+    generic-properties:
+      properties:
+        generalResourceWhitelistPattern: ".+"
+
+cibseven:
+  webclient:
+    # WebClient-UI тоже на /app
+    webapp:
+      application-path: /app
+    services:
+      basePath: /app/services/v1
+    engineRest:
+      url: http://localhost:8080
+
 oauth2:
   enabled: true
-#  groupNameAttribute matters a lot, it should be same as scope name and claim name. Defaults to groups
   groupNameAttribute: groups
   singlelogout:
     enabled: false
+
+logging:
+  level:
+    com.example.workflow: DEBUG
