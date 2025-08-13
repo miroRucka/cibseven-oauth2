@@ -59,10 +59,6 @@ oauth2:
 
 logging:
   level:
-    org.springframework.security: DEBUG
-    org.springframework.web.client.RestTemplate: TRACE
-    com.example.workflow: DEBUG
-    org.cibseven.bpm.engine.rest: DEBUG
-    org.springframework.security.oauth2.server.resource: TRACE
-    org.springframework.security.oauth2.jwt: TRACE
-    org.camunda: DEBUG
+    org.springframework.security: Debug
+    org.camunda: debug
+    org.springframework.web.filter.CommonsRequestLoggingFilter: debug
