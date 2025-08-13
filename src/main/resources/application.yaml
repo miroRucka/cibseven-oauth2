@@ -5,6 +5,9 @@ spring:
 
   security:
     oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8081/realms/FSA
       client:
         registration:
           keycloak:
@@ -36,6 +39,11 @@ camunda:
 
 cibseven:
   webclient:
+    authentication:
+      jwtSecret: "YmFzZTY0LTI1Ni1iaXQtc2VjcmV0LXlldC1yZWFsLXZhbHVlLXNob3VsZC1iZS1sb25nIQ=="
+      tokenValidMinutes: 30
+      tokenProlongMinutes: 480
+
     webapp:
       application-path: /app
     services:
@@ -51,7 +59,10 @@ oauth2:
 
 logging:
   level:
-    org:
-      springframework:
-        security=TRACE:
+    org.springframework.security: DEBUG
+    org.springframework.web.client.RestTemplate: TRACE
     com.example.workflow: DEBUG
+    org.cibseven.bpm.engine.rest: DEBUG
+    org.springframework.security.oauth2.server.resource: TRACE
+    org.springframework.security.oauth2.jwt: TRACE
+    org.camunda: DEBUG
