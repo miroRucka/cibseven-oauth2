@@ -48,21 +48,6 @@ public class WebAppSecurityConfig {
     @Value("${oauth2.singlelogout.enabled:false}")
     private boolean singleLogout;
 
-    @Bean
-    @Order(1)
-    public SecurityFilterChain engineRestSecurity(HttpSecurity http) throws Exception {
-        http
-                .securityMatcher("/engine-rest/**")
-                .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(auth -> auth
-                        .anyRequest().authenticated()
-                )
-                .oauth2ResourceServer(oauth2 ->
-                        oauth2.jwt(Customizer.withDefaults())
-                );
-
-        return http.build();
-    }
 
     @Bean
     @Order(2)

@@ -119,6 +119,14 @@ public class ProcessEngineAuthenticationFilter implements Filter {
         engine.getIdentityService().setAuthentication(userId, groupIds, tenantIds);
     }
 
+    public void setAuthenticationProvider(AuthenticationProvider provider) {
+        this.authenticationProvider = provider;
+    }
+
+    public void setServletPathPrefix(String prefix) {
+        this.servletPathPrefix = prefix;
+    }
+
     protected List<String> getGroupsOfUser(ProcessEngine engine, String userId) {
         List<Group> groups = engine.getIdentityService().createGroupQuery().groupMember(userId).list();
         List<String> groupIds = new ArrayList();
