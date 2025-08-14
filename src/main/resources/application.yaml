@@ -5,20 +5,22 @@ spring:
 
   security:
     oauth2:
-      resourceserver:
-        jwt:
-          issuer-uri: http://localhost:8081/realms/FSA
       client:
         registration:
-          keycloak:
-            client-id: fsa-client
-            client-secret: "**********"
-            scope: openid, profile, email
+          azure:
+            client-id: ${AZURE_CLIENT_ID}
+            client-secret: ${AZURE_CLIENT_SECRET}
+            scope: openid, profile, email, offline_access
             authorization-grant-type: authorization_code
             redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            provider: azure
         provider:
-          keycloak:
-            issuer-uri: http://localhost:8081/realms/FSA
+          azure:
+            issuer-uri: "https://login.microsoftonline.com/${AZURE_TENANT_ID}/v2.0"
+
+      resourceserver:
+        jwt:
+          issuer-uri: "https://login.microsoftonline.com/${AZURE_TENANT_ID}/v2.0"
 
 camunda:
   bpm:
@@ -28,7 +30,7 @@ camunda:
     authorization:
       enabled: true
     admin-user:
-      id: student@posam.sk
+      id: your_id
       password: student@posam.sk
       firstName: student@posam.sk
     filter:
@@ -40,7 +42,7 @@ camunda:
 cibseven:
   webclient:
     authentication:
-      jwtSecret: "YmFzZTY0LTI1Ni1iaXQtc2VjcmV0LXlldC1yZWFsLXZhbHVlLXNob3VsZC1iZS1sb25nIQ=="
+      jwtSecret: your_secret
       tokenValidMinutes: 30
       tokenProlongMinutes: 480
 
