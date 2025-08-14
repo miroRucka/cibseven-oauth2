@@ -28,9 +28,9 @@ camunda:
     authorization:
       enabled: true
     admin-user:
-      id: demo
-      password: demo
-      firstName: Demo
+      id: student@posam.sk
+      password: student@posam.sk
+      firstName: student@posam.sk
     filter:
       create: All Tasks
     generic-properties:
